@@ -346,7 +346,7 @@ export default function AuthScreen({ onLogin, onRegister, onRequestCode, onReset
                   </button>
                 </p>
                 <div className="rounded-xl bg-stone-50 p-3 text-xs leading-5 text-stone-500">
-                  <strong className="text-stone-700">Demo BD:</strong> admin / Admin123! · caja / Caja123! · horno / Horno123!
+                  <strong className="text-stone-700">Usuarios: </strong> admin / Admin123! · caja / Caja123! · horno / Horno123!
                 </div>
               </form>
             )}
