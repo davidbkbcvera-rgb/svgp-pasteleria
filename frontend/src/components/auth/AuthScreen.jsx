@@ -202,7 +202,7 @@ export default function AuthScreen({ onLogin, onRegister, onRequestCode, onReset
               Cada detalle cuenta. Cada día, más dulce.
             </h1>
             <p className="mt-4 leading-7 text-emerald-50/75">
-              Gestiona ventas, recetas, pedidos personalizados e inventario conectados a MySQL.
+              Gestiona ventas, recetas, pedidos personalizados e inventario desde un solo lugar.
             </p>
             <div className="mt-8 grid grid-cols-3 gap-3 text-center">
               {[
@@ -218,7 +218,7 @@ export default function AuthScreen({ onLogin, onRegister, onRequestCode, onReset
             </div>
           </div>
           <p className="relative z-10 text-xs text-emerald-50/55">
-            Conectado a API Node.js + Sequelize + MySQL
+            Dulce Trigo · Sistema de Ventas y Gestión para Pastelería
           </p>
         </section>
 
@@ -230,7 +230,7 @@ export default function AuthScreen({ onLogin, onRegister, onRequestCode, onReset
               </div>
               <div>
                 <p className="font-semibold text-stone-900">Dulce Trigo</p>
-                <p className="text-xs text-stone-500">Sistema SVGP</p>
+                <p className="text-xs text-stone-500">Sistema de Ventas y Gestión</p>
               </div>
             </div>
             <p className="text-sm font-semibold text-emerald-800">PANEL DE PASTELERÍA</p>
