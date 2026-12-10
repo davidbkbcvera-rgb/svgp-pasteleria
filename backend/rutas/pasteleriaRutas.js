@@ -1,7 +1,7 @@
 import express from 'express';
 import {
   obtPedidos, insertaPedido, actualizaPedido,
-  obtInventario, insertaInventario,
+  obtInventario, insertaInventario, actualizaInventario,
   obtMermas, insertaMerma,
   obtVentas, insertaVenta,
   obtLogs,
@@ -16,7 +16,7 @@ rutas.patch('/pedidos/:id', actualizaPedido);
 
 rutas.get('/inventario', obtInventario);
 rutas.post('/inventario', insertaInventario);
-
+rutas.patch('/inventario/:id', actualizaInventario);
 rutas.get('/mermas', obtMermas);
 rutas.post('/mermas', insertaMerma);
 

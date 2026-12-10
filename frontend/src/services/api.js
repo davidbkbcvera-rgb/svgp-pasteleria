@@ -127,6 +127,11 @@ export async function crearMermaAPI(merma) {
   return { ...res.data, quantity: Number(res.data.quantity) };
 }
 
+export async function actualizarInventarioAPI(id, datos) {
+  const res = await axios.patch(`${API_URL}/api/inventario/${id}`, datos);
+  return { ...res.data, quantity: Number(res.data.quantity), minimum: Number(res.data.minimum) };
+}
+
 // 6. Ventas POS
 export async function crearVentaAPI(venta) {
   const res = await axios.post(`${API_URL}/api/ventas`, venta);
