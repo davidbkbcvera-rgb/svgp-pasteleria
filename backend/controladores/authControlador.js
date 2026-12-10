@@ -171,6 +171,55 @@ export const logoutUsuario = async (req, res) => {
 };
 
 // Paso 1 recuperación de contraseña (Req. 12)
+// Agrega estas dos funciones auxiliares arriba de solicitarRecuperacion
+const enmascararCorreo = (email) => {
+  const [usuario, dominio] = email.split('@');
+  if (!dominio) return email;
+  return `${usuario.slice(0, 2)}***@${dominio}`;
+};
+
+const enviarCorreoCodigo = async (destinatario, nombreUsuario, codigo) => {
+  const apiKey = process.env.BREVO_API_KEY;
+  const remitente = process.env.EMAIL_FROM;
+
+  // Si pruebas en local sin variables configuradas, muestra el código en la terminal
+  if (!apiKey || !remitente) {
+    console.log(`[LOCAL SIN API KEY] Código para ${destinatario}: ${codigo}`);
+    return;
+  }
+
+  const respuesta = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'api-key': apiKey,
+      'content-type': 'application/json'
+    },
+    body: JSON.stringify({
+      sender: { name: 'Dulce Trigo - SVGP', email: remitente },
+      to: [{ email: destinatario, name: nombreUsuario }],
+      subject: 'Código de recuperación de contraseña - SVGP',
+      htmlContent: `
+        <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px;">
+          <h2 style="color: #174e40;">Recuperación de acceso</h2>
+          <p>Hola <strong>${nombreUsuario}</strong>,</p>
+          <p>Tu código de verificación para restablecer tu contraseña en <strong>Dulce Trigo (SVGP)</strong> es:</p>
+          <div style="background: #f3f4f6; padding: 14px; text-align: center; font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #174e40; border-radius: 8px; margin: 16px 0;">
+            ${codigo}
+          </div>
+          <p style="font-size: 12px; color: #6b7280;">Si no solicitaste este cambio, puedes ignorar este mensaje.</p>
+        </div>
+      `
+    })
+  });
+
+  if (!respuesta.ok) {
+    const detalle = await respuesta.text();
+    throw new Error(`No se pudo enviar el correo: ${detalle}`);
+  }
+};
+
+// Reemplaza solicitarRecuperacion con esta versión:
 export const solicitarRecuperacion = async (req, res) => {
   try {
     const { email } = req.body;
@@ -185,9 +234,11 @@ export const solicitarRecuperacion = async (req, res) => {
     const codigo = Math.floor(100000 + Math.random() * 900000).toString();
     await usuario.update({ codigo_recuperacion: codigo });
 
+    await enviarCorreoCodigo(usuario.email, usuario.name, codigo);
+
     res.status(200).json({
-      mensaje: 'Código de recuperación generado',
-      codigoDemo: codigo
+      mensaje: 'Código enviado al correo asociado',
+      correoOculto: enmascararCorreo(usuario.email)
     });
   } catch (error) {
     res.status(500).json({ error: error.message });

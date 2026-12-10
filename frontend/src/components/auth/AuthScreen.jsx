@@ -119,7 +119,7 @@ export default function AuthScreen({ onLogin, onRegister, onRequestCode, onReset
         password: newPassword,
         role,
       });
-      setNotice('Cuenta creada y encriptada en la base de datos. Ya puedes iniciar sesión.');
+      setNotice('Cuenta creada. Ya puedes iniciar sesión.');
       setMode('login');
       setPassword('');
       setNewPassword('');
@@ -131,7 +131,7 @@ export default function AuthScreen({ onLogin, onRegister, onRequestCode, onReset
     }
   };
 
-  const handleSendCode = async (event) => {
+const handleSendCode = async (event) => {
     event.preventDefault();
     setError('');
     setNotice('');
@@ -139,9 +139,9 @@ export default function AuthScreen({ onLogin, onRegister, onRequestCode, onReset
     try {
       const res = await onRequestCode(username.trim());
       setCodeSent(true);
-      setNotice(`Código enviado (Demo académico: ${res.codigoDemo}). Ingrésalo abajo con tu nueva contraseña.`);
+      setNotice(`Enviamos un código de 6 dígitos al correo asociado (${res.correoOculto}). Revisa tu bandeja de entrada o spam.`);
     } catch (err) {
-      setError(extraerMensajeError(err, 'No se pudo generar el código.'));
+      setError(extraerMensajeError(err, 'No se pudo enviar el código de recuperación.'));
     } finally {
       setLoading(false);
     }
