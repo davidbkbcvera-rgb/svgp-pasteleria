@@ -158,7 +158,7 @@ const handleSendCode = async (event) => {
     setLoading(true);
     try {
       await onResetPassword(username.trim(), resetCode.trim(), resetPassword);
-      setNotice('Contraseña actualizada en MySQL. Inicia sesión con tu nueva clave.');
+      setNotice('Contraseña actualizada. Inicia sesión con tu nueva clave.');
       setMode('login');
       setResetCode('');
       setResetPassword('');
