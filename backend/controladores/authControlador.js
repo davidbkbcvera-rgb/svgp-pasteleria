@@ -182,7 +182,7 @@ const enviarCorreoCodigo = async (destinatario, nombreUsuario, codigo) => {
   const apiKey = process.env.BREVO_API_KEY;
   const remitente = process.env.EMAIL_FROM;
 
-  // Si pruebas en local sin variables configuradas, muestra el código en la terminal
+  //  pruebas en local sin variables configuradas, muestra el código en la terminal
   if (!apiKey || !remitente) {
     console.log(`[LOCAL SIN API KEY] Código para ${destinatario}: ${codigo}`);
     return;
