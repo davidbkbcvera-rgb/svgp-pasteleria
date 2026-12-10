@@ -50,7 +50,7 @@ export default function Settings({ data, recargarDatos }) {
       >
         <h2 className="font-semibold text-stone-900">Datos del negocio</h2>
         <p className="mt-1 text-xs text-stone-500">
-          Esta información se guarda directamente en la base de datos MySQL.
+          Esta información se guarda directamente en la base de datos.
         </p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-xs font-medium text-stone-600">
@@ -102,7 +102,7 @@ export default function Settings({ data, recargarDatos }) {
               role="status"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800"
             >
-              <FaCheck /> Guardado en MySQL
+              <FaCheck /> Guardado
             </span>
           )}
         </div>

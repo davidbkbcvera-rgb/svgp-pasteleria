@@ -24,7 +24,7 @@ export const conectaDB = async () => {
   try {
     await sequelize.authenticate();
     console.log('Conectado con MySQL');
-    await sequelize.sync();
+    await sequelize.sync({ alter: true });
     console.log('Modelos sincronizados');
   } catch (error) {
     console.error('Error de conexión:', error);

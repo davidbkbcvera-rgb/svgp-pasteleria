@@ -9,7 +9,7 @@ export default function AccessLog({ data }) {
     <>
       <PageHeading
         title="Log de accesos"
-        description="Auditoría de ingresos y salidas de usuarios registrada desde el servidor Node.js."
+        description="Historial y auditoría de inicios y cierres de sesión en el sistema."
       />
       <section className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-sm sm:p-5">
         <div className="mb-4 flex items-center justify-between">
@@ -22,7 +22,7 @@ export default function AccessLog({ data }) {
             </p>
           </div>
           <span className="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-[10px] font-medium text-emerald-800">
-            Conectado a MySQL
+            Registro en vivo
           </span>
         </div>
         <div className="overflow-x-auto">

@@ -66,8 +66,8 @@ export default function POS({ data, recargarDatos }) {
       setReceived('');
       setMessage(
         payment === 'Efectivo'
-          ? `Venta registrada en MySQL. Cambio entregado: Bs ${change.toFixed(2)}.`
-          : 'Venta registrada en MySQL correctamente.'
+          ? `Venta registrada correctamente. Cambio entregado: Bs ${change.toFixed(2)}.`
+          : 'Venta registrada correctamente.'
       );
     } catch (err) {
       setMessage('Error al registrar la venta en el servidor.');
@@ -91,19 +91,34 @@ export default function POS({ data, recargarDatos }) {
               <button
                 key={product.id}
                 onClick={() => add(product, 1)}
-                className="rounded-2xl border border-stone-200/80 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700/40 hover:shadow-md"
+                className="overflow-hidden rounded-2xl border border-stone-200/80 bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700/40 hover:shadow-md"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
-                    <FaPlus size={13} />
+                {product.image ? (
+                  <div className="relative h-32 w-full bg-stone-100">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute right-2.5 top-2.5 rounded-lg bg-white/90 px-2 py-1 text-[10px] font-medium text-stone-700 shadow-sm backdrop-blur-sm">
+                      {product.stock} disponibles
+                    </span>
                   </div>
-                  <span className="rounded-lg bg-stone-100 px-2 py-1 text-[10px] text-stone-500">
-                    {product.stock} disponibles
-                  </span>
+                ) : (
+                  <div className="flex items-start justify-between gap-3 px-4 pt-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                      <FaPlus size={13} />
+                    </div>
+                    <span className="rounded-lg bg-stone-100 px-2 py-1 text-[10px] text-stone-500">
+                      {product.stock} disponibles
+                    </span>
+                  </div>
+                )}
+                <div className="p-4">
+                  <p className="text-sm font-semibold text-stone-800">{product.name}</p>
+                  <p className="mt-1 text-xs text-stone-500">{product.category}</p>
+                  <p className="mt-3 text-sm font-semibold text-emerald-900">Bs {Number(product.price).toFixed(2)}</p>
                 </div>
-                <p className="mt-4 text-sm font-semibold text-stone-800">{product.name}</p>
-                <p className="mt-1 text-xs text-stone-500">{product.category}</p>
-                <p className="mt-3 text-sm font-semibold text-emerald-900">Bs {Number(product.price).toFixed(2)}</p>
               </button>
             ))}
           </div>
@@ -127,9 +142,18 @@ export default function POS({ data, recargarDatos }) {
           <div className="mt-4 min-h-32 divide-y divide-stone-100">
             {cartItems.map(({ product, quantity }) => (
               <div key={product.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-stone-800">{product.name}</p>
-                  <p className="mt-1 text-xs text-stone-500">Bs {Number(product.price).toFixed(2)} c/u</p>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {product.image && (
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="h-9 w-9 shrink-0 rounded-lg object-cover"
+                    />
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-stone-800">{product.name}</p>
+                    <p className="mt-0.5 text-xs text-stone-500">Bs {Number(product.price).toFixed(2)} c/u</p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <button

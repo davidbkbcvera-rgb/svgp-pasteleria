@@ -12,7 +12,7 @@ export default function Reports({ data }) {
       <div className="print:hidden">
         <PageHeading
           title="Reportes de ventas"
-          description="Resumen de ventas y actividad comercial. Descarga una copia con la función de impresión del navegador."
+          description="Resumen de ingresos y actividad comercial. Exporta tu reporte en formato PDF cuando lo necesites."
           action={
             <button
               onClick={() => window.print()}

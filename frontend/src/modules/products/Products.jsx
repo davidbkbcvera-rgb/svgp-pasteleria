@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FaBoxOpen, FaPencil, FaPlus, FaRotateLeft, FaTrashCan } from 'react-icons/fa6';
+import { FaBoxOpen, FaImage, FaPencil, FaPlus, FaRotateLeft, FaTrashCan } from 'react-icons/fa6';
 import PageHeading from '../../components/ui/PageHeading';
 import {
   actualizarProductoAPI,
@@ -7,8 +7,30 @@ import {
   eliminarProductoAPI
 } from '../../services/api';
 
-const emptyForm = { name: '', category: '', price: '', stock: '', recipe: '' };
+const emptyForm = { name: '', category: '', price: '', stock: '', recipe: '', image: '' };
 const fieldClass = 'mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-700 focus:ring-4 focus:ring-emerald-700/10';
+
+const comprimirImagen = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 420;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.78));
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 
 export default function Products({ data, recargarDatos }) {
   const [filter, setFilter] = useState('active');
@@ -38,7 +60,8 @@ export default function Products({ data, recargarDatos }) {
             category: product.category,
             price: product.price,
             stock: product.stock,
-            recipe: product.recipe || ''
+            recipe: product.recipe || '',
+            image: product.image || ''
           }
         : { ...emptyForm }
     );
@@ -50,6 +73,22 @@ export default function Products({ data, recargarDatos }) {
     setEditing(null);
     setForm({ ...emptyForm });
     setFormOpen(false);
+  };
+
+  const handleFileChange = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('Selecciona un archivo de imagen válido (JPG, PNG o WebP).');
+      return;
+    }
+    try {
+      const base64 = await comprimirImagen(file);
+      setForm((prev) => ({ ...prev, image: base64 }));
+      setError('');
+    } catch {
+      setError('No se pudo procesar la imagen seleccionada.');
+    }
   };
 
   const submit = async (event) => {
@@ -67,10 +106,11 @@ export default function Products({ data, recargarDatos }) {
 
     setLoading(true);
     try {
+      const payload = { ...form, price, stock, image: form.image.trim() || null };
       if (editing) {
-        await actualizarProductoAPI(editing, { ...form, price, stock });
+        await actualizarProductoAPI(editing, payload);
       } else {
-        await crearProductoAPI({ ...form, price, stock, active: true });
+        await crearProductoAPI({ ...payload, active: true });
       }
       await recargarDatos();
       closeForm();
@@ -84,10 +124,8 @@ export default function Products({ data, recargarDatos }) {
   const toggleActive = async (product) => {
     try {
       if (product.active) {
-        // Eliminación lógica en el backend (cambia active a false)
         await eliminarProductoAPI(product.id);
       } else {
-        // Restaurar producto
         await actualizarProductoAPI(product.id, {
           name: product.name,
           price: product.price,
@@ -157,8 +195,23 @@ export default function Products({ data, recargarDatos }) {
             </thead>
             <tbody className="divide-y divide-stone-100">
               {products.map((product) => (
-                <tr key={product.id} className="align-top">
-                  <td className="px-3 py-4 font-medium text-stone-800">{product.name}</td>
+                <tr key={product.id} className="align-middle">
+                  <td className="px-3 py-3.5 font-medium text-stone-800">
+                    <div className="flex items-center gap-3">
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="h-11 w-11 shrink-0 rounded-xl border border-stone-200 object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-800">
+                          <FaImage size={14} />
+                        </div>
+                      )}
+                      <span>{product.name}</span>
+                    </div>
+                  </td>
                   <td className="px-3 py-4 text-stone-500">{product.category}</td>
                   <td className="px-3 py-4 font-medium text-stone-700">Bs {Number(product.price).toFixed(2)}</td>
                   <td className="px-3 py-4 text-stone-600">{product.stock} un.</td>
@@ -205,7 +258,7 @@ export default function Products({ data, recargarDatos }) {
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-stone-900">{editing ? 'Editar producto' : 'Nuevo producto'}</h2>
-                <p className="mt-1 text-xs text-stone-500">Completa los datos de venta y la ficha técnica.</p>
+                <p className="mt-1 text-xs text-stone-500">Completa los datos de venta, imagen y ficha técnica.</p>
               </div>
               <button onClick={closeForm} className="text-sm text-stone-400 hover:text-stone-800">
                 Cerrar
@@ -261,6 +314,48 @@ export default function Products({ data, recargarDatos }) {
                   onChange={(event) => setForm({ ...form, stock: event.target.value })}
                 />
               </label>
+
+              <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-3.5 sm:col-span-2">
+                <span className="block text-xs font-medium text-stone-700">Imagen del producto (opcional)</span>
+                <div className="mt-2.5 flex flex-col gap-3 sm:flex-row sm:items-center">
+                  {form.image ? (
+                    <img
+                      src={form.image}
+                      alt="Vista previa"
+                      className="h-16 w-16 shrink-0 rounded-xl border border-stone-200 bg-white object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white text-stone-400">
+                      <FaImage size={18} />
+                    </div>
+                  )}
+                  <div className="flex-1 space-y-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="block w-full text-xs text-stone-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-900"
+                    />
+                    <input
+                      type="text"
+                      value={form.image.startsWith('data:') ? '' : form.image}
+                      onChange={(event) => setForm({ ...form, image: event.target.value })}
+                      placeholder="O pega aquí una URL de imagen (https://...)"
+                      className="w-full rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-700"
+                    />
+                  </div>
+                  {form.image && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, image: '' })}
+                      className="self-start text-xs font-medium text-rose-600 hover:underline sm:self-center"
+                    >
+                      Quitar
+                    </button>
+                  )}
+                </div>
+              </div>
+
               <label className="text-xs font-medium text-stone-600 sm:col-span-2">
                 Ingredientes por unidad
                 <textarea
